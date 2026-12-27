@@ -17,7 +17,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install build dependencies (pinned kernel)
+      - name: Install build dependencies (pinned kernel) 4
         run: |
           set -e
           apt-get update

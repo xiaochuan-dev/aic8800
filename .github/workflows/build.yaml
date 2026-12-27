@@ -17,10 +17,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install build dependencies
+      - name: Install build dependencies (pinned kernel)
         run: |
+          set -e
           apt-get update
-          KERNEL_VER="6.12.117"
+
+          # 把下面版本改成你想锁定的（从 apt-cache 查）
+          KERNEL_VER="6.12.117+deb13-amd64"   # 注意这里是完整包名后缀
 
           apt-get install -y \
             build-essential \
@@ -34,8 +37,8 @@ jobs:
             git \
             wget \
             unzip \
-            linux-image-${KERNEL_VER} \
-            linux-headers-${KERNEL_VER}
+            "linux-headers-${KERNEL_VER}" \
+            "linux-image-${KERNEL_VER}"      # 只装这一个，不要再装 -unsigned
 
       - name: Show kernel version
         run: |

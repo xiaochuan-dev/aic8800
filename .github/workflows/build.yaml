@@ -20,6 +20,8 @@ jobs:
       - name: Install build dependencies
         run: |
           apt-get update
+          KERNEL_VER="6.12.117"
+
           apt-get install -y \
             build-essential \
             bc \
@@ -32,8 +34,8 @@ jobs:
             git \
             wget \
             unzip \
-            linux-headers-amd64 \
-            linux-image-amd64
+            linux-image-${KERNEL_VER} \
+            linux-headers-${KERNEL_VER}
 
       - name: Show kernel version
         run: |

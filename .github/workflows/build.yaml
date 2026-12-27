@@ -43,22 +43,23 @@ jobs:
       - name: Extract driver source
         run: |
           # 假设你把驱动 zip 或 deb 放在仓库里
-          # 方式1：如果仓库里有 deb
-          dpkg-deb -x wifi6-adapter-linux-driver.deb extracted/
+          # # 方式1：如果仓库里有 deb
+          # dpkg-deb -x wifi6-adapter-linux-driver.deb extracted/
           
-          # 或者方式2：直接解压官方 zip
-          # unzip wifi6-adapter-linux-driver-V1.0.1.10.zip
-          # 然后进入源码目录
+          # # 或者方式2：直接解压官方 zip
+          # # unzip wifi6-adapter-linux-driver-V1.0.1.10.zip
+          # # 然后进入源码目录
+          dpkg -i wifi6-adapter-linux-driver.deb 
 
-      - name: Build driver
-        run: |
-          cd extracted/usr/src/AIC8800/drivers/aic8800
+      # - name: Build driver
+      #   run: |
+      #     cd extracted/usr/src/AIC8800/drivers/aic8800
           
-          # 编译
-          make -j$(nproc)
+      #     # 编译
+      #     make -j$(nproc)
           
-          # 如果成功会生成 .ko 文件
-          find . -name "*.ko"
+      #     # 如果成功会生成 .ko 文件
+      #     find . -name "*.ko"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4

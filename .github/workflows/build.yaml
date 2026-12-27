@@ -45,26 +45,27 @@ jobs:
           uname -r
           ls /usr/src/linux-headers-*
 
-      - name: Extract driver source
+      - name: Extract driver source (不要直接 dpkg -i)
         run: |
-          # 假设你把驱动 zip 或 deb 放在仓库里
-          # # 方式1：如果仓库里有 deb
-          # dpkg-deb -x wifi6-adapter-linux-driver.deb extracted/
-          
-          # # 或者方式2：直接解压官方 zip
-          # # unzip wifi6-adapter-linux-driver-V1.0.1.10.zip
-          # # 然后进入源码目录
-          dpkg -i wifi6-adapter-linux-driver.deb 
+          dpkg-deb -x wifi6-adapter-linux-driver.deb extracted/
 
-      # - name: Build driver
-      #   run: |
-      #     cd extracted/usr/src/AIC8800/drivers/aic8800
-          
-      #     # 编译
-      #     make -j$(nproc)
-          
-      #     # 如果成功会生成 .ko 文件
-      #     find . -name "*.ko"
+          # 或者方式2：直接解压官方 zip
+          # unzip -o wifi6-adapter-linux-driver-V1.0.1.10.zip -d extracted/
+
+      - name: Build driver against Debian headers
+        run: |
+          set -e
+          # 找到 headers 目录（固定版本后路径是确定的）
+          HEADERS_DIR=$(ls -d /usr/src/linux-headers-6.12* | head -1)
+          echo "Using headers: $HEADERS_DIR"
+
+          cd extracted/usr/src/AIC8800/drivers/aic8800   # 根据实际解压路径调整
+
+          # 强制使用指定 headers
+          make -j$(nproc) KDIR="$HEADERS_DIR" ARCH=x86_64
+
+          # 检查产物
+          find . -name "*.ko" -ls
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4

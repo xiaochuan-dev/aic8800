@@ -1,0 +1,69 @@
+name: Build AIC8800 Driver (Debian)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: 
+
+jobs:
+  build:
+    runs-on: ubuntu-latest          # GitHub 没有原生 Debian runner，用 Ubuntu 跑容器
+
+    container:
+      image: debian:trixie          # 或 debian:bookworm / debian:sid
+      options: --privileged
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y \
+            build-essential \
+            bc \
+            kmod \
+            libelf-dev \
+            libssl-dev \
+            flex \
+            bison \
+            dwarves \
+            git \
+            wget \
+            unzip \
+            linux-headers-amd64 \
+            linux-image-amd64
+
+      - name: Show kernel version
+        run: |
+          uname -r
+          ls /usr/src/linux-headers-*
+
+      - name: Extract driver source
+        run: |
+          # 假设你把驱动 zip 或 deb 放在仓库里
+          # 方式1：如果仓库里有 deb
+          dpkg-deb -x wifi6-adapter-linux-driver.deb extracted/
+          
+          # 或者方式2：直接解压官方 zip
+          # unzip wifi6-adapter-linux-driver-V1.0.1.10.zip
+          # 然后进入源码目录
+
+      - name: Build driver
+        run: |
+          cd extracted/usr/src/AIC8800/drivers/aic8800
+          
+          # 编译
+          make -j$(nproc)
+          
+          # 如果成功会生成 .ko 文件
+          find . -name "*.ko"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: aic8800-modules
+          path: |
+            extracted/usr/src/AIC8800/drivers/aic8800/**/*.ko
+            extracted/usr/src/AIC8800/fw/
